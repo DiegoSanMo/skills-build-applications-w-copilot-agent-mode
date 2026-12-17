@@ -1,5 +1,4 @@
 import { useEffect, useState, type ReactNode } from 'react';
-import { getJson } from '../api/client.js';
 
 type LoadState<T> =
   | { status: 'loading' }
@@ -10,22 +9,20 @@ type LoadState<T> =
 type Props<T> = {
   title: string;
   description: string;
-  path: string;
-  dataKey: string;
+  loadItems: () => Promise<T[]>;
   emptyText: string;
   renderItem: (item: T) => ReactNode;
 };
 
-export function CapabilityCard<T>({ title, description, path, dataKey, emptyText, renderItem }: Props<T>) {
+export function CapabilityCard<T>({ title, description, loadItems, emptyText, renderItem }: Props<T>) {
   const [state, setState] = useState<LoadState<T>>({ status: 'loading' });
 
   useEffect(() => {
     let active = true;
     setState({ status: 'loading' });
 
-    void getJson<Record<string, T[]>>(path)
-      .then((response) => {
-        const items = response[dataKey];
+    void loadItems()
+      .then((items) => {
         if (!Array.isArray(items)) throw new Error('The server returned an unexpected response.');
         if (active) setState(items.length ? { status: 'success', items } : { status: 'empty' });
       })
@@ -41,7 +38,7 @@ export function CapabilityCard<T>({ title, description, path, dataKey, emptyText
     return () => {
       active = false;
     };
-  }, [dataKey, path]);
+  }, [loadItems]);
 
   return (
     <section className="card h-100">
