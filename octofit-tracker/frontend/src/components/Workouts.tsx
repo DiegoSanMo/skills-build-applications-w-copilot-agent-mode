@@ -1,4 +1,30 @@
 import { CapabilityCard } from './CapabilityCard.js';
+
+type WorkoutSuggestion = {
+  title: string;
+  focus?: string;
+  minutes?: number;
+  difficulty?: string;
+  reason?: string;
+};
+
 export default function Workouts() {
-  return <CapabilityCard title="Workout suggestions" description="Recommend workouts from activity patterns." />;
+  return (
+    <CapabilityCard<WorkoutSuggestion>
+      title="Workout suggestions"
+      description="Recommend workouts from activity patterns."
+      path={`/api/workouts/suggestions/${encodeURIComponent('mona@example.com')}`}
+      dataKey="suggestions"
+      emptyText="No workout suggestions available."
+      renderItem={(workout) => (
+        <>
+          <strong>{workout.title}</strong>
+          {workout.focus && <> · {workout.focus}</>}
+          {workout.minutes !== undefined && <> · {workout.minutes} minutes</>}
+          {workout.difficulty && <> · {workout.difficulty}</>}
+          {workout.reason && <p className="mb-0">{workout.reason}</p>}
+        </>
+      )}
+    />
+  );
 }
